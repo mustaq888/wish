@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
 import { Header } from "./components/Header";
 import { SearchFilters } from "./components/SearchFilters";
 import { MarketplaceProductCard } from "./components/MarketplaceProductCard";
@@ -61,11 +62,11 @@ export default function App() {
   }, [currentUserQuery.data]);
 
   useEffect(() => {
-    if (currentUserQuery.isError) {
+    if (isAxiosError(currentUserQuery.error) && [401, 403].includes(currentUserQuery.error.response?.status ?? 0)) {
       localStorage.removeItem("wishlist-token");
       setToken(null);
     }
-  }, [currentUserQuery.isError]);
+  }, [currentUserQuery.error]);
 
   function handleAuthSuccess(auth: { token: string; userId: string; fullName: string; email: string }) {
     setToken(auth.token);
@@ -100,7 +101,7 @@ export default function App() {
         authenticated={authenticated}
         userName={currentUser?.fullName}
         onLogout={() => setToken(null)}
-        productCount={totalProducts}
+        productCount={productsQuery.data ? totalProducts : null}
         categoryCount={categories.length}
         currentPath={currentPath}
         onNavigate={navigate}
@@ -145,6 +146,8 @@ export default function App() {
 
           {trendingQuery.isLoading ? (
             <section className="rounded-[2rem] bg-ink p-6 text-white shadow-soft">Loading recommendations...</section>
+          ) : trendingQuery.isError ? (
+            <section role="status" className="rounded-[2rem] bg-white p-6 text-slate-600 shadow-soft">Recommendations are unavailable.</section>
           ) : (
             <MarketplaceRecommendationsPanel items={trendingQuery.data ?? []} />
           )}
@@ -180,7 +183,7 @@ export default function App() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-[2rem] bg-white p-5 shadow-soft">
               <p className="text-sm text-slate-500">Catalog coverage</p>
-              <p className="mt-3 text-4xl font-bold text-ink">{totalProducts}+</p>
+              <p className="mt-3 text-4xl font-bold text-ink">{productsQuery.data ? totalProducts : "—"}</p>
               <p className="mt-2 text-sm text-slate-500">Products across household, computers, kitchen, beauty, fashion, and more.</p>
             </div>
             <div className="rounded-[2rem] bg-amber-400 p-5 text-ink shadow-soft">
@@ -190,13 +193,13 @@ export default function App() {
             </div>
             <div className="rounded-[2rem] bg-ink p-5 text-white shadow-soft">
               <p className="text-sm text-slate-300">Featured deal</p>
-              <p className="mt-3 text-2xl font-bold">{heroProduct?.name ?? "Loading..."}</p>
-              <p className="mt-2 text-sm text-slate-300">{bestDeal ? `${bestDeal.platformName} from ${formatInr(bestDeal.totalPrice)}` : "Comparisons loading"}</p>
+              <p className="mt-3 text-2xl font-bold">{heroProduct?.name ?? (productsQuery.isError ? "Unavailable" : productsQuery.isLoading ? "Loading..." : "No matching products")}</p>
+              <p className="mt-2 text-sm text-slate-300">{bestDeal ? `${bestDeal.platformName} from ${formatInr(bestDeal.totalPrice)}` : productsQuery.isError ? "Catalogue service unavailable" : "Comparisons pending"}</p>
             </div>
             <div className="rounded-[2rem] bg-white p-5 shadow-soft">
               <p className="text-sm text-slate-500">Search ready</p>
-              <p className="mt-3 text-4xl font-bold text-ink">Live</p>
-              <p className="mt-2 text-sm text-slate-500">Search, sector filtering, rating filters, compare buttons, and direct store links are active.</p>
+              <p className="mt-3 text-4xl font-bold text-ink">{productsQuery.isError ? "Unavailable" : productsQuery.isLoading ? "Connecting" : "Ready"}</p>
+              <p className="mt-2 text-sm text-slate-500">{productsQuery.isError ? "The catalogue API could not be reached." : productsQuery.isLoading ? "Waiting for the backend service." : "Search, filter and compare the returned products."}</p>
             </div>
           </div>
         </section>
@@ -204,7 +207,7 @@ export default function App() {
         <SearchFilters
           filters={draftFilters}
           categories={categories}
-          resultCount={totalProducts}
+          resultCount={productsQuery.data ? totalProducts : null}
           onChange={(patch) => setDraftFilters((current) => ({ ...current, ...patch }))}
           onSubmit={() => setAppliedFilters(draftFilters)}
           onReset={() => {
@@ -221,7 +224,7 @@ export default function App() {
         {productsQuery.isLoading ? (
           <section className="rounded-[2rem] bg-white p-6 text-slate-500 shadow-soft">Loading products...</section>
         ) : productsQuery.isError ? (
-          <section className="rounded-[2rem] bg-white p-6 text-red-600 shadow-soft">Unable to load products.</section>
+          <section role="alert" className="rounded-[2rem] bg-white p-6 text-red-600 shadow-soft"><p>Unable to load products. The catalogue service may be unavailable.</p><button className="mt-3 rounded-full border border-red-300 px-4 py-2 text-sm font-semibold" type="button" onClick={() => void productsQuery.refetch()}>Retry catalogue</button></section>
         ) : (
           <section className="space-y-5">
             <div className="flex flex-col gap-3 rounded-[2rem] bg-white p-5 shadow-soft lg:flex-row lg:items-center lg:justify-between">
@@ -258,6 +261,8 @@ export default function App() {
 
         {trendingQuery.isLoading ? (
           <section className="rounded-[2rem] bg-ink p-6 text-white shadow-soft">Loading recommendations...</section>
+        ) : trendingQuery.isError ? (
+          <section role="status" className="rounded-[2rem] bg-white p-6 text-slate-600 shadow-soft">Recommendations are unavailable.</section>
         ) : (
           <MarketplaceRecommendationsPanel items={trendingQuery.data ?? []} />
         )}

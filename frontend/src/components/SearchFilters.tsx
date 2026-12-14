@@ -4,7 +4,7 @@ import { ProductFilters } from "../types";
 type SearchFiltersProps = {
   filters: ProductFilters;
   categories: string[];
-  resultCount: number;
+  resultCount: number | null;
   onChange: (patch: Partial<ProductFilters>) => void;
   onSubmit: () => void;
   onReset: () => void;
@@ -23,7 +23,7 @@ export function SearchFilters({ filters, categories, resultCount, onChange, onSu
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-sky-700">Marketplace Search</p>
           <h2 className="mt-2 font-display text-3xl font-extrabold text-ink">Find products across every sector</h2>
-          <p className="mt-2 text-sm text-slate-500">{resultCount} results ready for compare, wishlist, and cross-platform checking.</p>
+          <p className="mt-2 text-sm text-slate-500">{resultCount === null ? 'Results are not available yet.' : `${resultCount} results ready for compare, wishlist, and cross-platform checking.`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {categories.map((category) => (

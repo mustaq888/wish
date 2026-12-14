@@ -181,3 +181,7 @@ Version choices were aligned to official docs/pages current on April 7, 2026:
 ## Verification scope
 
 Vercel production build status was READY on December 14, 2026. A ready frontend build does not by itself establish every feature or external service is operational.
+
+## Current deployment limitation (December 14, 2026)
+
+The frontend is deployed. Render runtime logs show a MongoDB SRV lookup timeout; the live catalogue cannot currently be loaded. A valid dedicated MongoDB connection is required to restore the backend. The frontend reports service unavailability and offers a retry instead of pretending that catalogue data is loaded. Do not commit database credentials.

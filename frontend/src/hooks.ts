@@ -78,6 +78,7 @@ export function useProducts(filters: ProductFilters) {
 
   return useQuery({
     queryKey: ["products", filters],
+    retry: false,
     queryFn: async () => {
       const response = await api.get("/api/products", {
         params: {
@@ -97,6 +98,7 @@ export function useProducts(filters: ProductFilters) {
 export function useTrending() {
   return useQuery({
     queryKey: ["recommendations", "trending"],
+    retry: false,
     queryFn: async () => {
       const response = await api.get("/api/recommendations/trending");
       return ensureRecommendations(response.data);
