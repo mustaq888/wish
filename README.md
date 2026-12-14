@@ -177,3 +177,7 @@ Version choices were aligned to official docs/pages current on April 7, 2026:
 - Spring Boot 3.5.12: https://spring.io/blog/2026/03/19/spring-boot-3-5-12-available-now
 - React 19.2: https://react.dev/versions
 - Vite 8: https://vite.dev/blog/announcing-vite8
+
+## Verification scope
+
+Vercel production build status was READY on December 14, 2026. A ready frontend build does not by itself establish every feature or external service is operational.
