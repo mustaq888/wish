@@ -1,4 +1,10 @@
-# Wish List Products Price Comparison Website with AI Features
+# Wish — Java Full Stack Project
+
+Portfolio exercise covering Spring Boot, React, MongoDB and REST API design. AI features include mock implementations.
+
+[Developer portfolio](https://github.com/mustaq888) · [Source repository](https://github.com/mustaq888/wish)
+
+## Project documentation
 
 This folder contains a new Java full-stack implementation added beside the legacy Django codebase so the original app remains untouched.
 
